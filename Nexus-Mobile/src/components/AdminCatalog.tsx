@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { supabase } from "../lib/supabase";
 import { emptyProduct, prepareProduct, productPayload, specIcons, type CatalogProduct } from "../lib/catalogAdmin";
 import CatalogImagePicker from "./CatalogImagePicker";
+import AdminPriceImport from "./AdminPriceImport";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="field catalog-field"><span>{label}</span>{children}</label>;
@@ -20,11 +21,14 @@ export default function AdminCatalog({ onEditingChange, onBusyChange }: { onEdit
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const busy = saving || uploading;
+  const [importOpen, setImportOpen] = useState(false);
+  const [importBusy, setImportBusy] = useState(false);
+  const [importEditing, setImportEditing] = useState(false);
+  const busy = saving || uploading || importBusy;
   const [pendingDelete, setPendingDelete] = useState<CatalogProduct | null>(null);
   const lock = useRef(false);
   const editor = useRef<HTMLFormElement>(null);
-  const hasDraft = draft !== null;
+  const hasDraft = draft !== null || importEditing;
   useEffect(() => { onBusyChange(busy); return () => onBusyChange(false); }, [busy, onBusyChange]);
 
   useEffect(() => {
@@ -111,8 +115,10 @@ export default function AdminCatalog({ onEditingChange, onBusyChange }: { onEdit
   const filtered = products.filter((p) => `${p.name} ${p.brand} ${p.model} ${p.id}`.toLowerCase().includes(search.toLowerCase())
     && (visibility === "all" || p.active === (visibility === "active")));
 
+  if (importOpen) return <AdminPriceImport onClose={() => setImportOpen(false)} onApplied={() => setRefresh((value) => value + 1)} onBusyChange={setImportBusy} onEditingChange={setImportEditing} />;
   return <div className="admin-catalog">
     <div className="admin-heading"><div><h2>Catálogo de productos</h2><p>Los cambios se reflejan al volver a cargar el catálogo público.</p></div>
+      <button className="btn btn-line" disabled={busy || !!draft || !!pendingDelete} onClick={() => setImportOpen(true)}>Actualizar precios desde Excel</button>
       <button className="btn btn-solid" disabled={busy} onClick={() => openEditor()}>Crear producto</button></div>
     {error && <p className="admin-error" role="alert">{error}</p>}
     {notice && <p className="catalog-notice" role="status">{notice}</p>}

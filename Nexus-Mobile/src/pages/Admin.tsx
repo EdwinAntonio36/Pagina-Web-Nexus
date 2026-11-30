@@ -1,13 +1,21 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import "./Admin.css";
 import AdminCatalog from "../components/AdminCatalog";
 import AdminCarousel from "../components/AdminCarousel";
 import AdminClients from "../components/AdminClients";
+import AdminQuoteContact from "../components/AdminQuoteContact";
+import AdminFaqs from "../components/AdminFaqs";
+import AdminBusiness from "../components/AdminBusiness";
+import AdminLegal from "../components/AdminLegal";
 import { Link } from "react-router-dom";
 
 const adminSections = [
+  { key: "quoteContact", label: "Contacto de cotización", detail: "Correo, teléfono y dirección", path: "M3 5h18v14H3z M3 5l9 7 9-7" },
+  { key: "faqs", label: "Preguntas frecuentes", detail: "Preguntas, respuestas y orden", path: "M9 9a3 3 0 016 0c0 2-3 2-3 5 M12 18h.01 M3 3h18v18H3z" },
+  { key: "business", label: "Empresas", detail: "Textos e imágenes de servicios", path: "M3 21V7h8v14 M11 3h10v18 M6 11h2 M6 15h2 M15 7h2 M15 11h2 M15 15h2" },
+  { key: "legal", label: "Documentos legales", detail: "Privacidad, términos y cookies", path: "M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h7" },
   { key: "quotes", label: "Cotizaciones", detail: "Solicitudes y seguimiento", path: "M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h4" },
   { key: "catalog", label: "Catálogo", detail: "Productos, precios e imágenes", path: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z" },
   { key: "carousel", label: "Carrusel de inicio", detail: "Imágenes de la portada", path: "M3 5h18v14H3z M3 16l6-6 5 5 3-3 4 4 M16 9h.01" },
@@ -43,11 +51,14 @@ export default function Admin() {
   const [rows, setRows] = useState<Cotizacion[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [quoteNotice, setQuoteNotice] = useState("");
+  const quoteMutation = useRef(false);
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState("");
   const [total, setTotal] = useState(0);
   const [refresh, setRefresh] = useState(0);
-  const [section, setSection] = useState<"quotes" | "catalog" | "carousel" | "clients">("quotes");
+  const [section, setSection] = useState<"quotes" | "catalog" | "carousel" | "clients" | "legal" | "business" | "faqs" | "quoteContact">("quotes");
   const [catalogEditing, setCatalogEditing] = useState(false);
   const [catalogBusy, setCatalogBusy] = useState(false);
   const userId = session?.user.id;
@@ -123,8 +134,10 @@ export default function Admin() {
   }
 
   async function updateStatus(id: string, estado: Estado) {
-    if (!supabase || saving) return;
+    if (!supabase || quoteMutation.current) return;
+    quoteMutation.current = true;
     setSaving(id);
+    setQuoteNotice("");
     setError("");
     try {
       const { data, error: updateError } = await supabase.from("cotizaciones")
@@ -132,7 +145,25 @@ export default function Admin() {
       if (updateError || !data) throw new Error("No se actualizó la solicitud");
       setRefresh((value) => value + 1);
     } catch { setError("No se pudo guardar el estado. Actualiza e intenta de nuevo."); }
-    finally { setSaving(null); }
+    finally { setSaving(null); quoteMutation.current = false; }
+  }
+
+  async function deleteQuote(row: Cotizacion) {
+    if (!supabase || quoteMutation.current) return;
+    const date = new Date(row.created_at).toLocaleString("es-MX", { timeZone: "America/Mexico_City" });
+    if (!window.confirm(`¿Eliminar la cotización de ${row.nombre}, del ${date}?\n\nEl registro se borrará permanentemente. Esta acción no se puede deshacer.`)) return;
+    quoteMutation.current = true;
+    setSaving(row.id); setDeleting(true); setError(""); setQuoteNotice("");
+    try {
+      const { data, error: deleteError } = await supabase.from("cotizaciones").delete().eq("id", row.id).select("id").maybeSingle();
+      if (deleteError || !data) throw new Error("No se eliminó la solicitud");
+      // Evitar quedarse en una página vacía al borrar su último registro.
+      if (rows.length === 1 && page > 0) setPage((value) => value - 1);
+      setRefresh((value) => value + 1);
+      setQuoteNotice("Cotización eliminada correctamente.");
+    } catch {
+      setError("No se pudo eliminar la cotización. Comprueba tu conexión y que se haya ejecutado 07-eliminar-cotizaciones.sql en Supabase.");
+    } finally { setSaving(null); setDeleting(false); quoteMutation.current = false; }
   }
 
   if (!supabase) return <section className="wrap admin-page"><h1>Administración</h1><p>Falta configurar Supabase.</p></section>;
@@ -170,8 +201,9 @@ export default function Admin() {
           }}>Ver sitio web <span aria-hidden="true">↗</span></Link>
         </nav>
         <main className="admin-workspace" key={section}>
-        {section === "catalog" ? <AdminCatalog key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : section === "carousel" ? <AdminCarousel key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : section === "clients" ? <AdminClients key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : <>
+        {section === "quoteContact" ? <AdminQuoteContact key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : section === "faqs" ? <AdminFaqs key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : section === "business" ? <AdminBusiness key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : section === "legal" ? <AdminLegal key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : section === "catalog" ? <AdminCatalog key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : section === "carousel" ? <AdminCarousel key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : section === "clients" ? <AdminClients key={userId} onEditingChange={setCatalogEditing} onBusyChange={setCatalogBusy} /> : <>
         <div className="admin-heading"><div><h2>Cotizaciones</h2><p>Consulta las solicitudes y actualiza su seguimiento.</p></div><span className="admin-count">{total} solicitudes</span></div>
+        {quoteNotice && <p className="catalog-notice" role="status">{quoteNotice}</p>}
         <div className="admin-toolbar admin-filters"><label htmlFor="admin-filter">Estado</label>
           <select id="admin-filter" value={filter} disabled={saving !== null} onChange={(e) => { setFilter(e.target.value); setPage(0); }}>
             <option value="">Todos</option>{estados.map((estado) => <option key={estado}>{estado}</option>)}
@@ -192,7 +224,9 @@ export default function Admin() {
               {row.tipo_sim && <><dt>SIM</dt><dd>{row.tipo_sim}</dd></>}
             </dl>
             {row.mensaje && <div className="admin-message"><b>Mensaje</b><p>{row.mensaje}</p></div>}
-            {saving === row.id && <p role="status">Guardando…</p>}
+            <div className="admin-toolbar"><button type="button" className="btn btn-line admin-delete-action" disabled={saving !== null || loading}
+              aria-label={`Eliminar cotización de ${row.nombre}`} onClick={() => void deleteQuote(row)}>{saving === row.id && deleting ? "Eliminando…" : "Eliminar cotización"}</button></div>
+            {saving === row.id && !deleting && <p role="status">Guardando…</p>}
           </article>)}</div>}
         <div className="admin-toolbar admin-pagination">
           <button className="btn btn-line" disabled={page === 0 || loading || saving !== null} onClick={() => setPage((value) => value - 1)}>Anterior</button>

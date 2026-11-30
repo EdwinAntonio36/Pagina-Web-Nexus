@@ -159,6 +159,11 @@
 .admin-page .admin-login h2 { margin-bottom: 8px; }
 .admin-page .admin-login-subtitle { margin-bottom: 28px; }
 .admin-page .admin-login .btn-solid { width: 100%; margin-top: 8px; }
+.admin-legal { display: grid; gap: 20px; }
+.admin-legal > .admin-heading, .admin-legal > .admin-toolbar { margin: 0; }
+.admin-page .field textarea.admin-legal-editor { min-height: 420px; font-size: 14px; line-height: 1.8; }
+.admin-page .admin-legal-preview { width: 100%; }
+.admin-legal-history { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 16px; margin-top: 16px; border-top: 1px solid #ffffff14; font-size: 12px; color: #a8bcd8; }
 @media (max-width: 1050px) {
   .admin-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
   .admin-menu { padding: 10px; }

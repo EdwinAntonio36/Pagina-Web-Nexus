@@ -1,39 +1,6 @@
-import { useState } from "react";
-
-interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-// Para agregar una pregunta nueva, copia y pega un bloque { question: "...", answer: "..." },
-// entre llaves { } y con coma al final, dentro del arreglo de abajo.
-const faqItems: FaqItem[] = [
-  {
-    question: "¿Qué necesito para contratar una línea nueva?",
-    answer:
-      "Identificación oficial vigente y comprobante de domicilio no mayor a 3 meses.",
-  },
-  {
-    question: "¿Puedo cambiar de plan una vez contratado?",
-    answer:
-      "Sí, puedes subir o bajar de plan cuando lo necesites. El cambio suele aplicar a partir de tu siguiente ciclo de facturación.",
-  },
-  {
-    question: "¿Cuánto tarda el proceso de portabilidad?",
-    answer:
-      "El proceso oficial puede tomar hasta 24 horas hábiles una vez que se valida tu solicitud ante el operador de origen.",
-  },
-  {
-    question: "¿Cómo sé si hay cobertura en mi zona?",
-    answer:
-      "Contáctanos con tu ubicación o código postal y un asesor te confirma la cobertura disponible antes de que contrates cualquier plan.",
-  },
-  {
-    question: "¿Qué métodos de pago aceptan?",
-    answer:
-      "Tarjeta de crédito o débito, transferencia y pago en efectivo en los puntos autorizados que te indicará tu asesor.",
-  },
-];
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+import { defaultFaqItems, parseFaqItems, type FaqItem } from "../lib/faqContent";
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -64,12 +31,21 @@ function FaqAccordionItem({ item }: { item: FaqItem }) {
         <span>{item.question}</span>
         <ChevronIcon open={open} />
       </button>
-      {open && <p className="faq-answer">{item.answer}</p>}
+      {open && <p className="faq-answer" style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{item.answer}</p>}
     </div>
   );
 }
 
 export default function Faqs() {
+  const [faqItems, setFaqItems] = useState(defaultFaqItems);
+  useEffect(() => {
+    let cancelled = false;
+    if (supabase) void supabase.from('contenido_faqs').select('content').eq('id', 1).single().then(({ data, error }) => {
+      if (cancelled || error || !data) return;
+      try { setFaqItems(parseFaqItems(data.content)); } catch { /* Mantener las preguntas originales si los datos no son válidos. */ }
+    });
+    return () => { cancelled = true; };
+  }, []);
   return (
     <section className="faqs">
       <div className="wrap">
@@ -81,7 +57,7 @@ export default function Faqs() {
 
         <div className="faq-list faqs-list-standalone">
           {faqItems.map((item) => (
-            <FaqAccordionItem item={item} key={item.question} />
+            <FaqAccordionItem item={item} key={item.id} />
           ))}
         </div>
 

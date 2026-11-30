@@ -1,0 +1,34 @@
+.nexus-chat { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(var(--legal-footer-height, 64px) + 14px); z-index: 1250; text-align: left; font-family: var(--body, sans-serif); color: #edf4ff; }
+.nexus-chat-launcher { display: flex; align-items: center; gap: 10px; margin-left: auto; background: linear-gradient(135deg,#2f6fed,#2153b9); color: white; border: 1px solid #82acff66; border-radius: 40px; padding: 12px 18px; box-shadow: 0 6px 26px #0005; cursor: pointer; font: 600 13px/1.2 var(--body,sans-serif); }
+.nexus-chat-launcher svg { width: 22px; height: 22px; }
+.nexus-chat-launcher small { display: block; color: #c7dafe; font-size: 9px; font-weight: 500; margin-top: 3px; }
+.nexus-chat-panel { position: absolute; bottom: 72px; right: 0; width: min(390px, calc(100vw - 32px)); height: min(560px, calc(100dvh - var(--legal-footer-height, 64px) - 110px)); min-height: 0; display: flex; flex-direction: column; border: 1px solid #5477a855; border-radius: 18px; overflow: hidden; background: #0b1629; box-shadow: 0 20px 80px #0008; }
+.nexus-chat-heading { display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: linear-gradient(110deg,#112549,#0b1930); flex: none; }
+.nexus-chat-heading h2 { margin: 0; font-size: 15px; color: #f3f7ff; line-height: 1.4; }
+.nexus-chat-heading > div > span { color: #a8bedf; font-size: 10px; }
+.nexus-chat-avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid #82acff55; background: #2f6fed33; border-radius: 11px; color: #9bc1ff; font: 700 21px var(--display,sans-serif); }
+.nexus-chat-close { border: 0; background: transparent; color: #bbcee8; cursor: pointer; padding: 8px; margin-left: auto; font-size: 25px; line-height: 1; }
+.nexus-chat-disclaimer { padding: 10px 18px; background: #d1a34a10; color: #d7c39b; font-size: 10px; line-height: 1.6; border-bottom: 1px solid #ffffff0d; flex: none; }
+.nexus-chat-log { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: #50678c transparent; }
+.nexus-chat-message { max-width: 92%; border-radius: 12px; padding: 12px 14px; background: #172640; border: 1px solid #ffffff08; align-self: flex-start; }
+.nexus-chat-message.is-user { background: #214d94; align-self: flex-end; border-color: #5b93ff44; }
+.nexus-chat-sender { font-size: 9px; color: #b3c9e8; display: block; margin-bottom: 5px; }
+.nexus-chat-message p { color: #e2ebfa; font-size: 12px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nexus-chat-links { display: grid; gap: 6px; margin-top: 12px; }
+.nexus-chat-links a { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #8bb7ff33; border-radius: 7px; color: #a6caff; font-size: 11px; }
+.nexus-chat-suggestions { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 16px 12px; flex: none; }
+.nexus-chat-suggestions button { padding: 7px 10px; border: 1px solid #6488bb44; border-radius: 20px; background: transparent; color: #bed3f2; font: 10px var(--body,sans-serif); cursor: pointer; }
+.nexus-chat-form { padding: 12px 16px; border-top: 1px solid #ffffff12; background: #0a1323; flex: none; }
+.nexus-chat-label { display: block; color: #a8bedf; font-size: 10px; margin-bottom: 7px; }
+.nexus-chat-input { display: flex; gap: 8px; align-items: center; }
+.nexus-chat-input textarea { min-width: 0; flex: 1; resize: none; border: 1px solid #6488bb44; border-radius: 9px; background: #111e34; color: white; padding: 10px; font: 12px/1.5 var(--body,sans-serif); }
+.nexus-chat-input > button { border: 0; border-radius: 9px; width: 40px; height: 40px; flex: none; background: #2f6fed; color: white; cursor: pointer; }
+.nexus-chat-input svg { width: 19px; height: 19px; }
+.nexus-chat-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 9px; font-size: 9px; color: #91a7c5; }
+.nexus-chat-foot button { border: 0; background: transparent; color: #a9c5ee; padding: 0; font: inherit; cursor: pointer; }
+.nexus-chat-typing { color: #91a7c5; font-size: 11px; }
+.nexus-chat-error { font-size: 11px; color: #ffb4b4; margin-bottom: 8px; }
+.nexus-chat button:disabled { opacity: .45; cursor: default; }
+.nexus-chat :focus-visible { outline: 2px solid #8bb7ff; outline-offset: 3px; }
+@media (max-width: 480px) { .nexus-chat { right: 12px; } .nexus-chat-panel { width: calc(100vw - 24px); } }
+@media (max-height: 550px) { .nexus-chat { bottom: 12px; } .nexus-chat-panel { bottom: 62px; height: calc(100dvh - 86px); } .nexus-chat-heading { padding: 8px 14px; } .nexus-chat-disclaimer { padding: 6px 14px; } .nexus-chat-suggestions { display: none; } }

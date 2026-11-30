@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useLegalDocument } from "../hooks/useLegalDocument";
+import LegalText from "./LegalText";
 import "./StorageNotice.css";
 
 const NOTICE_KEY = "nexus-storage-notice-v1";
@@ -9,6 +11,7 @@ function acknowledged() {
 }
 
 export default function StorageNotice() {
+  const documentData = useLegalDocument("cookies");
   const [visible, setVisible] = useState(() => !acknowledged());
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -32,14 +35,8 @@ export default function StorageNotice() {
         <button type="button" className="storage-primary" onClick={dismiss}>Entendido</button></div>
     </aside> : null}
     <dialog ref={dialog} className="storage-dialog" aria-labelledby={titleId}>
-      <div className="storage-dialog-heading"><h2 id={titleId}>Cookies y almacenamiento</h2><button type="button" className="storage-close" aria-label="Cerrar información" onClick={() => dialog.current?.close()}>×</button></div>
-      <p>El sitio utiliza almacenamiento del navegador, como localStorage, para estas funciones:</p>
-      <dl><dt>Sesión de acceso</dt><dd>Supabase guarda la sesión al iniciar sesión como cliente o administrador. No guardamos tu contraseña en localStorage. Puedes cerrar la sesión desde tu cuenta.</dd>
-        <dt>Este aviso</dt><dd>Recordamos que lo leíste para no mostrarlo en cada visita. Puedes volver a abrir esta información con el botón “Privacidad”.</dd>
-        <dt>Analítica y publicidad</dt><dd>No se han incorporado herramientas de medición ni publicidad en esta versión del sitio.</dd>
-      </dl>
-      <p>También cargamos recursos de proveedores externos: alojamiento en Netlify, servicios de Supabase, fuentes de Google e imágenes de las direcciones configuradas por el administrador.</p>
-      <p>Puedes borrar los datos del sitio desde la configuración de tu navegador. Esto puede cerrar tu sesión y volver a mostrar este aviso.</p>
+      <div className="storage-dialog-heading"><h2 id={titleId}>{documentData.title}</h2><button type="button" className="storage-close" aria-label="Cerrar información" onClick={() => dialog.current?.close()}>×</button></div>
+      {documentData.loading ? <p role="status">Cargando información…</p> : documentData.error ? <p role="alert">{documentData.error}</p> : <LegalText content={documentData.content} />}
       <p><Link to="/privacidad" onClick={() => dialog.current?.close()}>Consultar el aviso de privacidad</Link></p>
       <button type="button" className="storage-primary" onClick={dismiss}>Entendido</button>
     </dialog>

@@ -13,6 +13,7 @@ import ClientPassword from "./pages/ClientPassword";
 import StorageNotice from "./components/StorageNotice";
 import LegalPage from "./pages/LegalPage";
 import LegalFooter from "./components/LegalFooter";
+import ChatDemo from "./components/ChatDemo";
 import "./App.css";
 
 function App() {
@@ -34,6 +35,7 @@ function App() {
         <Route path="/nosotros" element={<Nosotros />} />
       </Routes>
       <LegalFooter />
+      <ChatDemo />
       <StorageNotice />
     </>
   );

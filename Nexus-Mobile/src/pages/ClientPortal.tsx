@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import PortalWorkspace from "../components/PortalWorkspace";
 import { supabase } from "../lib/supabase";
-import { loadClientRecords, portalFunction, portalSections, type ClientProfile, type ClientRecord, type PortalSection } from "../lib/clientPortal";
+import { loadClientRecords, portalFunction, type ClientProfile, type ClientRecord, type PortalSection } from "../lib/clientPortal";
 import { usePortalSession } from "../hooks/usePortalSession";
 import "./ClientPortal.css";
 
@@ -57,7 +57,6 @@ export default function ClientPortal() {
 function ClientDashboard({ userId }: { userId: string }) {
   const [profile, setProfile] = useState<ClientProfile | null>(null);
   const [records, setRecords] = useState<Record<PortalSection, ClientRecord[]>>({ lineas: [], adendas: [], tramites: [] });
-  const [section, setSection] = useState<PortalSection>("lineas");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
@@ -70,7 +69,7 @@ function ClientDashboard({ userId }: { userId: string }) {
       try {
         const { data, error: profileError } = await supabase!.from("clientes").select("id,rfc,nombre,email,active").eq("id", userId).abortSignal(controller.signal).maybeSingle();
         if (profileError) throw new Error("No se pudo cargar tu información. Intenta actualizar o contacta a tu asesor.");
-        if (!data) throw new Error("Tu cuenta no tiene un acceso de cliente activo. Contacta a tu asesor.");
+        if (!data || !data.active) throw new Error("Tu cuenta no tiene un acceso de cliente activo. Contacta a tu asesor.");
         const [lineas, adendas, tramites] = await Promise.all([
           loadClientRecords("lineas", userId, controller.signal), loadClientRecords("adendas", userId, controller.signal), loadClientRecords("tramites", userId, controller.signal),
         ]);
@@ -87,23 +86,14 @@ function ClientDashboard({ userId }: { userId: string }) {
       if (logoutError) setError("No se pudo cerrar sesión. Intenta de nuevo.");
     } finally { setBusy(false); }
   }
+  if (profile && !loading) return <PortalWorkspace profile={profile} records={records} error={error} busy={busy}
+    onRefresh={() => setRefresh((value) => value + 1)} onLogout={() => void logout()} />;
   return <section className="client-dashboard wrap">
     <div className="client-heading"><div><p className="kicker">Portal de clientes</p><h1>{profile ? `Hola, ${profile.nombre}` : "Mi cuenta"}</h1>
       {profile && <p>{profile.rfc}</p>}</div><div className="client-actions">
         <button className="btn btn-line" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Actualizar</button>
-        <Link className="btn btn-line" to="/clientes/recuperar">Cambiar contraseña</Link>
         <button className="btn btn-line" disabled={busy} onClick={() => void logout()}>Cerrar sesión</button>
       </div></div>
-    {loading ? <p role="status">Cargando tu información…</p> : error ? <p role="alert" className="client-error">{error}</p> : <>
-      <nav className="client-tabs" aria-label="Mi información">{(Object.keys(portalSections) as PortalSection[]).map((key) =>
-        <button key={key} className={`btn ${key === section ? "btn-solid" : "btn-line"}`} aria-pressed={section === key} onClick={() => setSection(key)}>{portalSections[key].label} ({records[key].length})</button>)}</nav>
-      <div className="client-records">{records[section].length === 0 ? <div className="client-record"><h2>{portalSections[section].label}</h2><p>Aún no tienes información disponible en esta sección. Tu asesor la cargará cuando esté disponible.</p></div>
-        : records[section].map((record) => <article className="client-record" key={record.id}>
-          <div className="client-heading"><h2>{record.numero || record.titulo}</h2><span className="client-badge">{record.estado}</span></div>
-          {record.plan && <p><b>Plan:</b> {record.plan}</p>}
-          {record.fecha && <p><b>Fecha:</b> {new Date(`${record.fecha}T12:00:00`).toLocaleDateString("es-MX")}</p>}
-          {record.notas && <p className="client-notes">{record.notas}</p>}
-        </article>)}</div>
-    </>}
+    {loading ? <p role="status">Cargando tu información…</p> : error && <p role="alert" className="client-error">{error}</p>}
   </section>;
 }

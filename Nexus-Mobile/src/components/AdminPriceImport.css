@@ -1,0 +1,23 @@
+.price-import { display: grid; gap: 1rem; min-width: 0; color-scheme: dark; color: #edf2ff; }
+.price-import h2, .price-import h3, .price-import p { margin: 0; }
+.price-drop { padding: 1.5rem; border: 2px dashed #6685ae; border-radius: 12px; background: #14243c; }
+.price-drop label, .price-actions label { display: grid; gap: .65rem; font-weight: 600; }
+.price-import .price-drop p { margin-top: .75rem; color: #bacbe2; }
+.price-actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.admin-page .price-import input:not([type=checkbox]), .admin-page .price-import select { padding: .65rem; border: 1px solid #718bae; border-radius: 6px; max-width: 100%; background: #1b304e; color: #f1f5ff; }
+.price-import select option { background: #1b304e; color: #f1f5ff; }
+.admin-page .price-import input:focus-visible, .admin-page .price-import select:focus-visible { outline: 2px solid #91bcff; outline-offset: 3px; }
+.price-import input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: #80b7ff; cursor: pointer; vertical-align: middle; }
+.price-import input[type=checkbox]:disabled { cursor: not-allowed; opacity: .55; }
+.price-import select:disabled { opacity: .65; cursor: not-allowed; }
+.price-table { overflow-x: auto; border: 1px solid #405775; border-radius: 10px; }
+.price-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.price-table th, .price-table td { padding: .8rem; border-bottom: 1px solid #354b68; vertical-align: middle; }
+.price-table th { background: #1b304e; color: #f1f5ff; }
+.price-table tbody tr:hover { background: #14243c; }
+.price-table tbody tr:has(input:checked) { background: #193456; }
+.price-table select { width: 270px; }
+.price-table small { display: block; color: #b5c7e0; margin-top: .3rem; }
+.price-import details { border-top: 1px solid #405775; padding-top: 1rem; overflow-wrap: anywhere; }
+.price-import summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 600px) { .price-drop { padding: 1rem; } .price-import .admin-heading { align-items: stretch; } }

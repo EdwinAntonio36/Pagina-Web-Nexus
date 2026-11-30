@@ -1,18 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
+import { supabase } from "../lib/supabase";
+import { defaultBusinessContent, parseBusinessContent } from "../lib/businessContent";
 
 interface EmpresaFeature {
   label: string;
   description: string;
   icon: ReactNode; // ícono chico usado en la fila de categorías
   image: string; // imagen grande del popup — ej. "/empresas/feature-telefonia.jpg"
-}
-
-interface BusinessSolution {
-  title: string;
-  description: string;
-  image: string; // ej. "/empresas/sol-conectividad.jpg"
 }
 
 const features: EmpresaFeature[] = [
@@ -66,56 +62,39 @@ const features: EmpresaFeature[] = [
   },
 ];
 
-// Contenido de ejemplo — se reemplaza cuando definamos el catálogo real
-const solutions: BusinessSolution[] = [
-  {
-    title: "Conectividad Nexus",
-    description: "Facilita la colaboración y flujo de información de tu equipo laboral. Facilita la colaboración y flujo de información de tu equipo laboral.",
-    image: "/empresas/sol-conectividad.jpg",
-  },
-  {
-    title: "Comunicación Empresarial",
-    description: "Soluciones confiables y seguras de comunicación que eficientan procesos.",
-    image: "/empresas/sol-comunicacion.jpg",
-  },
-  {
-    title: "Localización y Rastreo",
-    description: "Servicios de localización para aumentar la eficiencia y seguridad.",
-    image: "/empresas/sol-localizacion.jpg",
-  },
-  {
-    title: "Seguridad",
-    description: "Protege la información, los dispositivos e infraestructura de tu empresa.",
-    image: "/empresas/sol-seguridad.jpg",
-  },
-];
-
 export default function Empresas() {
+  const [content, setContent] = useState(defaultBusinessContent);
+  useEffect(() => {
+    let cancelled = false;
+    if (supabase) void supabase.from('contenido_empresas').select('content').eq('id', 1).single().then(({ data, error }) => {
+      if (cancelled || error || !data) return;
+      try { setContent(parseBusinessContent(data.content)); } catch { /* Conservar contenido original si los datos no son válidos. */ }
+    });
+    return () => { cancelled = true; };
+  }, []);
+  const services = content.features.map((card, index) => ({ label: card.title, description: card.description, image: card.image, icon: features[index].icon }));
   const [activeFeature, setActiveFeature] = useState<EmpresaFeature | null>(null);
 
   return (
     <section className="empresas-page">
-      {/* Hero — coloca tu imagen de fondo en public/ y ajusta la ruta abajo */}
       <div className="empresas-hero">
-        <div className="empresas-hero-bg" style={{ backgroundImage: "url('/Empresasbackg.png')" }} />
+        <div className="empresas-hero-bg" style={{ backgroundImage: content.heroImage ? 'url(' + JSON.stringify(content.heroImage) + ')' : undefined }} />
         <div className="empresas-hero-overlay" />
 
         <div className="wrap empresas-hero-content">
-          <span className="empresas-hero-kicker">Servicios Empresariales</span>
+          <span className="empresas-hero-kicker">{content.kicker}</span>
 
           <h1 className="empresas-hero-title">
-            Todo lo que necesitas desde la comodidad
-            <br />
-            de <span className="accent">tu oficina</span>
+            {content.title}{" "}<span className="accent">{content.accent}</span>
           </h1>
 
           <Link to="/cotizacion" className="btn btn-solid empresas-hero-cta">
-            Contáctanos
+            {content.contactText}
           </Link>
 
           <div className="empresas-features-row">
-            {features.map((f) => (
-              <button className="empresas-feature" key={f.label} onClick={() => setActiveFeature(f)}>
+            {services.map((f, index) => (
+              <button className="empresas-feature" key={index} onClick={() => setActiveFeature(f)}>
                 <span className="empresas-feature-icon">{f.icon}</span>
                 <span className="empresas-feature-label">{f.label}</span>
               </button>
@@ -126,12 +105,12 @@ export default function Empresas() {
 
       {/* Soluciones para empresas */}
       <div className="wrap">
-        <h2 className="empresas-section-title">Las mejores soluciones</h2>
+        <h2 className="empresas-section-title">{content.sectionTitle}</h2>
         <div className="empresas-solutions">
-          {solutions.map((sol) => (
-            <div className="empresas-solution" key={sol.title}>
+          {content.solutions.map((sol, index) => (
+            <div className="empresas-solution" key={index}>
               <div className="empresas-solution-thumb">
-                <img src={sol.image} alt="" />
+                {sol.image && <img src={sol.image} alt={sol.title} />}
               </div>
               <div className="empresas-solution-body">
                 <h3>{sol.title}</h3>
@@ -151,10 +130,8 @@ export default function Empresas() {
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
             </button>
-
-            {/* Imagen — coloca tu archivo en public/ y ajusta "image" en el arreglo features */}
-            <div className="feature-modal-thumb" title="Coloca aquí tu imagen">
-              <img src={activeFeature.image} alt="" />
+            <div className="feature-modal-thumb">
+              {activeFeature.image && <img src={activeFeature.image} alt={activeFeature.label} />}
               <div className="feature-modal-thumb-overlay">
                 <h3>{activeFeature.label}</h3>
               </div>
@@ -163,7 +140,7 @@ export default function Empresas() {
             <div className="feature-modal-body">
               <p>{activeFeature.description}</p>
               <Link to="/cotizacion" className="btn btn-solid" onClick={() => setActiveFeature(null)}>
-                Cotizar este servicio
+                {content.serviceButton}
               </Link>
             </div>
           </div>

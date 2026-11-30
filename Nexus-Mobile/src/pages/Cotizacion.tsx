@@ -1,6 +1,18 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+import { defaultQuoteContact, parseQuoteContact } from "../lib/quoteContact";
 import ContactForm from "../components/ContactForm";
 
 export default function Cotizacion() {
+  const [contact, setContact] = useState(defaultQuoteContact);
+  useEffect(() => {
+    let cancelled = false;
+    if (supabase) void supabase.from('contacto_cotizacion').select('content').eq('id', 1).single().then(({ data, error }) => {
+      if (cancelled || error || !data) return;
+      try { setContact(parseQuoteContact(data.content)); } catch { /* Conservar contacto original si los datos no son válidos. */ }
+    });
+    return () => { cancelled = true; };
+  }, []);
   return (
     <section className="quote-page">
       <div className="wrap quote-grid">
@@ -12,6 +24,7 @@ export default function Cotizacion() {
             portabilidad.
           </p>
 
+          <div className="quote-contact-details">
           <div className="info-row">
             <span className="ic">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
@@ -21,7 +34,7 @@ export default function Cotizacion() {
             </span>
             <div>
               <b>Correo</b>
-              <span>contacto@nexusmobile.mx</span>
+              <span>{contact.email}</span>
             </div>
           </div>
 
@@ -33,7 +46,7 @@ export default function Cotizacion() {
             </span>
             <div>
               <b>Teléfono / WhatsApp</b>
-              <span>Lo definimos con tu número real de contacto</span>
+              <span>{contact.phone}</span>
             </div>
           </div>
 
@@ -46,8 +59,9 @@ export default function Cotizacion() {
             </span>
             <div>
               <b>Sucursal</b>
-              <span>Dirección de tu punto de atención</span>
+              <span>{contact.address}</span>
             </div>
+          </div>
           </div>
         </div>
 
